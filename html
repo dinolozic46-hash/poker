@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>PokerGame — dinolozic46-hash</title>
+  <style>
+    :root {
+      font-family: system-ui, "Segoe UI", Roboto, Arial;
+    }
+    body {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 24px;
+      line-height: 1.6;
+      color: #111;
+      background: #fafafa;
+    }
+    h1, h2, h3 { color: #0b66ff; }
+    header { margin-bottom: 30px; }
+    pre {
+      background: #f5f5f5;
+      padding: 12px;
+      border-radius: 8px;
+      overflow-x: auto;
+    }
+    .card-grid {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 15px 0;
+    }
+    .card {
+      width: 80px;
+      height: 120px;
+      background-size: cover;
+      border-radius: 10px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+    }
+    .controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    button {
+      background: #0b66ff;
+      color: white;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    button.secondary { background: #6b7280; }
+    #result { font-weight: 600; margin-top: 10px; }
+    #readme {
+      background: #fff;
+      border-radius: 8px;
+      padding: 16px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      margin-top: 30px;
+    }
+    footer {
+      text-align: center;
+      margin-top: 40px;
+      color: #666;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>PokerGame — dinolozic46-hash</h1>
+    <p>Java projekt s preprosto spletno predstavitvijo in simulacijo deljenja kart.</p>
+    <a href="https://github.com/dinolozic46-hash/poker" target="_blank">🔗 GitHub Repozitorij</a>
+  </header>
+
+  <section>
+    <h2>🎮 Mini poker simulacija</h2>
+    <p>Spodaj lahko deliš, sortiraš in oceniš karte. Slike kart so generirane iz odprtokodne zbirke.</p>
+    <div class="controls">
+      <button id="dealBtn">Deli roko</button>
+      <button id="sortBtn" class="secondary">Sortiraj</button>
+      <button id="evalBtn" class="secondary">Oceni roko</button>
+      <button id="clearBtn" class="secondary">Počisti</button>
+    </div>
+    <div id="hand" class="card-grid"></div>
+    <div id="result"></div>
+  </section>
+
+  <section id="readme-section">
+    <h2>📘 README iz repozitorija</h2>
+    <div id="readme">Nalagam README...</div>
+  </section>
+
+  <footer>
+    <p>© 2025 dinolozic46-hash — projekt PokerGame</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script>
+    // --- Poker Simulacija ---
+    const suits = ["hearts", "diamonds", "clubs", "spades"];
+    const ranks = [
+      { name: "2", value: 2 },
+      { name: "3", value: 3 },
+      { name: "4", value: 4 },
+      { name: "5", value: 5 },
+      { name: "6", value: 6 },
+      { name: "7", value: 7 },
+      { name: "8", value: 8 },
+      { name: "9", value: 9 },
+      { name: "10", value: 10 },
+      { name: "J", value: 11 },
+      { name: "Q", value: 12 },
+      { name: "K", value: 13 },
+      { name: "A", value: 14 }
+    ];
+    let hand = [];
+    const handEl = document.getElementById("hand");
+    const resultEl = document.getElementById("result");
+
+    function createDeck() {
+      const deck = [];
+      for (const s of suits)
+        for (const r of ranks)
+          deck.push({ suit: s, rank: r.name, val: r.value });
+      return deck;
+    }
+
+    function shuffle(a) {
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+    }
+
+    function renderHand() {
+      handEl.innerHTML = "";
+      for (const c of hand) {
+        const d = document.createElement("div");
+        d.className = "card";
+        d.style.backgroundImage = `url('https://raw.githubusercontent.com/hayeah/playing-cards-assets/master/png/${c.rank}_of_${c.suit}.png')`;
+        handEl.appendChild(d);
+      }
+    }
+
+    function dealHand(num = 5) {
+      const deck = createDeck();
+      shuffle(deck);
+      hand = deck.slice(0, num);
+      resultEl.textContent = "";
+      renderHand();
+    }
+
+    function sortHand() {
+      hand.sort((a, b) => a.val - b.val);
+      renderHand();
+    }
+
+    function evalHand() {
+      if (hand.length === 0) {
+        resultEl.textContent = "Ni kart za oceno.";
+        return;
+      }
+      const max = hand.reduce((a, b) => (b.val > a.val ? b : a));
+      resultEl.textContent = `Najvišja karta: ${max.rank.toUpperCase()} ${max.suit}`;
+    }
+
+    document.getElementById("dealBtn").onclick = () => dealHand();
+    document.getElementById("sortBtn").onclick = () => sortHand();
+    document.getElementById("evalBtn").onclick = () => evalHand();
+    document.getElementById("clearBtn").onclick = () => {
+      hand = [];
+      handEl.innerHTML = "";
+      resultEl.textContent = "";
+    };
+
+    // --- Naloži README.md ---
+    const readmeUrl = "https://raw.githubusercontent.com/dinolozic46-hash/poker/main/README.md";
+    fetch(readmeUrl)
+      .then(res => res.text())
+      .then(md => {
+        document.getElementById("readme").innerHTML = marked.parse(md);
+      })
+      .catch(() => {
+        document.getElementById("readme").innerHTML = "<p>README.md ni bilo mogoče naložiti.</p>";
+      });
+  </script>
+</body>
+</html>
